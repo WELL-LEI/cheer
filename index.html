@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>给乔乔</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    min-height:100vh;background:#2a2521;color:#e8ddd3;
+    font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    transition:background .6s ease;
+  }
+  body.dim{background:#181411}
+  .card{max-width:420px;width:100%;text-align:center;transition:opacity .5s}
+  h1{font-size:1.5rem;font-weight:400;line-height:1.7;color:#e3d7c9;margin-bottom:8px}
+  h1 .name{color:#e8b89a}
+  .sub{font-size:.95rem;color:#9c8d7f;line-height:1.9;margin-bottom:30px}
+  .choices{display:flex;flex-direction:column;gap:13px;margin-bottom:28px}
+  .choice{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:20px;padding:15px 16px;font-size:1rem;color:#e8ddd3;
+    cursor:pointer;transition:all .25s ease;letter-spacing:.3px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    line-height:1.4;
+  }
+  .choice:active{transform:scale(.97);background:rgba(255,255,255,.1)}
+  .choice .emoji{font-size:1.2rem}
+  .panel{
+    display:none;background:rgba(255,255,255,.045);border-radius:24px;
+    padding:24px 20px;animation:fade .5s ease;text-align:left;
+  }
+  .panel.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .panel p{font-size:.98rem;line-height:1.85;color:#c9bdb0;margin-bottom:14px}
+  .panel p:last-of-type{margin-bottom:18px}
+  .panel .soft{font-size:.85rem;color:#8a7d70}
+  .panel .btn-wrap{text-align:center}
+  textarea{
+    width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    border-radius:16px;padding:14px;color:#e8ddd3;font-size:.95rem;
+    line-height:1.6;resize:none;min-height:110px;font-family:inherit;
+    margin-bottom:12px;
+  }
+  textarea::placeholder{color:#7a6e63}
+  .send-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .btn-small{
+    background:rgba(255,255,255,.08);border:none;border-radius:40px;
+    padding:10px 20px;color:#d8cbbc;font-size:.9rem;cursor:pointer;
+    transition:background .2s;font-family:inherit;
+  }
+  .btn-small:active{background:rgba(255,255,255,.16)}
+  .btn-small.ghost{opacity:.55;font-size:.82rem}
+  .footer{position:fixed;bottom:16px;left:0;right:0;text-align:center;
+    font-size:.78rem;color:#6b5f54;letter-spacing:.5px;pointer-events:none;
+    transition:opacity .5s;padding:0 20px;line-height:1.5}
+  body.dim .footer{opacity:.3}
+  .toast{
+    position:fixed;top:40px;left:50%;transform:translateX(-50%);
+    background:rgba(60,50,42,.92);color:#e8ddd3;padding:10px 20px;
+    border-radius:30px;font-size:.85rem;opacity:0;transition:opacity .3s;
+    pointer-events:none;white-space:nowrap;max-width:90vw;
+  }
+  .toast.show{opacity:1}
+  .choices.hide{display:none}
+
+  /* 打屁股选项特殊样式 */
+  .choice.spank{
+    background:rgba(232,184,154,.12);
+    border-color:rgba(232,184,154,.35);
+    color:#f0cbb2;
+  }
+  .choice.spank:active{background:rgba(232,184,154,.22)}
+  .spank-counter{
+    font-size:1.15rem;font-weight:600;color:#f0cbb2;
+    margin:6px 0 4px;letter-spacing:.5px;
+  }
+  .spank-count{
+    font-size:2.4rem;font-weight:700;color:#e8b89a;
+    display:inline-block;line-height:1.1;
+    transition:transform .15s ease;
+  }
+  .spank-count.pop{transform:scale(1.25)}
+  .spank-btn{
+    display:inline-block;background:rgba(232,184,154,.18);
+    border:1px solid rgba(232,184,154,.4);border-radius:50px;
+    padding:12px 28px;font-size:1rem;color:#f0cbb2;cursor:pointer;
+    font-family:inherit;margin:8px 0 14px;transition:all .15s;
+    -webkit-user-select:none;user-select:none;
+  }
+  .spank-btn:active{transform:scale(.94);background:rgba(232,184,154,.3)}
+  .spank-msg{font-size:.9rem;color:#c9a78e;min-height:1.4em;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>乔乔，今天是不是特别难。</h1>
+  <p class="sub">不用着急，你想怎么待着都行。</p>
+
+  <div class="choices" id="choices">
+    <div class="choice" onclick="pick('quiet')"><span class="emoji">🫥</span>只想静静，不想说话</div>
+    <div class="choice" onclick="pick('vent')"><span class="emoji">🌧️</span>想骂那个司机两句</div>
+    <div class="choice" onclick="pick('stay')"><span class="emoji">🫂</span>想有人陪着，不用说话</div>
+    <div class="choice spank" onclick="pick('spank')"><span class="emoji">🍑</span>点此惩治井悠然</div>
+  </div>
+
+  <!-- 只想静静 -->
+  <div class="panel" id="panel-quiet">
+    <p>好，我不吵你。</p>
+    <p>经期本来就难受，今天又受了那么大的委屈，换谁都会撑不住。</p>
+    <p>你今天已经撑了很多了，不用再撑着回谁我的消息，也不用跟谁解释。</p>
+    <p class="soft">需要的时候，我一直在。</p>
+    <div class="btn-wrap"><button class="btn-small ghost" onclick="back()">回到上面</button></div>
+  </div>
+
+  <!-- 想骂两句 -->
+  <div class="panel" id="panel-vent">
+    <p>那个司机就是做得不对。不送到地方、还骂人——这不是你的问题，是他的问题。</p>
+    <p>你一个人拉着行李箱哭着回去，不是因为你不够好，是今天真的太欺负人了。</p>
+    <p>还有你的几个朋友，也很让人欺负，你做的已经很好了，他们还欺负你。</p>
+    <p>你可以在下面随便骂，不用讲道理，不用体面。写不写、发不发，都行。</p>
+    <textarea id="ventText" placeholder="想骂就写在这儿…不想发也没关系"></textarea>
+    <div class="send-row">
+      <button class="btn-small" onclick="sendVent()">发给你</button>
+      <button class="btn-small ghost" onclick="back()">算了，不发了</button>
+    </div>
+  </div>
+
+  <!-- 想有人陪 -->
+  <div class="panel" id="panel-stay">
+    <p>我陪你待着。不用说话，也不用做什么。</p>
+    <p>肚子疼就别勉强，想躺着就躺着，想哭就哭一会儿。今天不用逞强，也不用急着振作。</p>
+    <p class="soft">这个页面不会催你，想关就关。我就在这儿。</p>
+    <div class="btn-wrap"><button class="btn-small ghost" onclick="back()">好，谢谢</button></div>
+  </div>
+
+  <!-- 打井悠然屁股 -->
+  <div class="panel" id="panel-spank" style="text-align:center;">
+    <p style="text-align:center;">心情不好是吧，来，<br>井悠然的屁股借你出气。</p>
+    <div class="spank-counter">已打 <span class="spank-count" id="spankCount">0</span> 下</div>
+    <button class="spank-btn" id="spankBtn">🍑 打一下</button>
+    <p class="spank-msg" id="spankMsg">（点一下试试）</p>
+    <div class="btn-wrap" style="margin-top:6px;">
+      <button class="btn-small ghost" onclick="back()">回到上面</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">今天不用好起来，先好好照顾自己。</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let currentPanel = null;
+let spankCount = 0;
+// 如果想让次数刷新后还在，取消下面这行注释
+// spankCount = parseInt(localStorage.getItem('spankCount') || '0', 10);
+document.getElementById('spankCount').textContent = spankCount;
+
+const spankMessages = [
+  '（啪）一下，解气吗？',
+  '（啪）再来一下。',
+  '（啪）井悠然替你挨着。',
+  '（啪）不着急，慢慢打。',
+  '（啪）今天不开心，都算他头上。',
+  '（啪）手酸了就歇会儿。',
+  '（啪）他活该。',
+  '（啪）你委屈，他挨打，合理。'
+];
+
+function pick(type){
+  document.getElementById('choices').classList.add('hide');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  const panel = document.getElementById('panel-'+type);
+  if(panel) panel.classList.add('show');
+  if(type === 'quiet'){
+    document.body.classList.add('dim');
+  } else {
+    document.body.classList.remove('dim');
+  }
+  currentPanel = type;
+}
+
+function back(){
+  document.getElementById('choices').classList.remove('hide');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.body.classList.remove('dim');
+  currentPanel = null;
+}
+
+// 打屁股逻辑
+document.getElementById('spankBtn').addEventListener('click', function(){
+  spankCount++;
+  const countEl = document.getElementById('spankCount');
+  countEl.textContent = spankCount;
+
+  // 数字弹一下
+  countEl.classList.add('pop');
+  setTimeout(()=>countEl.classList.remove('pop'), 150);
+
+  // 换一句俏皮话
+  const msgEl = document.getElementById('spankMsg');
+  msgEl.textContent = spankMessages[Math.min(spankCount - 1, spankMessages.length - 1)];
+
+  // 如果想让次数存下来，取消下面注释
+  // localStorage.setItem('spankCount', spankCount);
+});
+
+function sendVent(){
+  const text = document.getElementById('ventText').value.trim();
+  if(!text){
+    showToast('空着也没关系，不用勉强写。');
+    return;
+  }
+  showToast('收到了。想说的时候，我都在。');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
